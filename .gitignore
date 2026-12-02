@@ -154,4 +154,7 @@ psd
 thumb
 sketch
 
+# Developer Specific
+notes
+
 # End of https://www.toptal.com/developers/gitignore/api/react,node
