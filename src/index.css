@@ -1,0 +1,154 @@
+:root {
+  color-scheme: dark;
+
+  --font-display: 'Orbitron', 'Segoe UI', system-ui, sans-serif;
+  --font-tech: 'Share Tech Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --accent-red: #e11d48;
+  --accent-red-soft: rgba(225, 29, 72, 0.24);
+  --accent-blue: #2563eb;
+  --accent-blue-soft: rgba(37, 99, 235, 0.24);
+  --accent-green: #22c55e;
+  --accent-cyan: #38bdf8;
+
+  --header-height: 54px;
+
+  --bg-base: #06070b;
+  --bg-elevated: rgba(8, 10, 16, 0.92);
+  --bg-card: rgba(11, 13, 21, 0.86);
+  --bg-card-hover: rgba(17, 21, 33, 0.95);
+  --bg-pill: rgba(255, 255, 255, 0.045);
+  --bg-input: rgba(6, 8, 14, 0.88);
+
+  --bar-fade: rgba(6, 7, 11, 0.8);
+  --hero-fade-core: rgba(6, 7, 11, 0.88);
+  --hero-fade-mid: rgba(6, 7, 11, 0.54);
+  --hero-fade-edge: rgba(6, 7, 11, 0);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #e2e8f0;
+  --text-muted: #94a3b8;
+  --text-brand: #ffffff;
+
+  --frame-border: rgba(255, 255, 255, 0.14);
+  --frame-border-strong: rgba(255, 255, 255, 0.32);
+  --divider: rgba(255, 255, 255, 0.1);
+
+  --hud-stroke: rgba(255, 255, 255, 0.76);
+  --hud-wire: rgba(255, 255, 255, 0.32);
+  --wave-stroke: rgba(255, 255, 255, 0.08);
+
+  --glow-left: rgba(185, 28, 28, 0.32);
+  --glow-right: rgba(29, 78, 216, 0.34);
+
+  --scanline: rgba(255, 255, 255, 0.02);
+  --shadow-card: 0 12px 36px rgba(0, 0, 0, 0.52);
+
+  --contrib-0: rgba(255, 255, 255, 0.06);
+  --contrib-1: rgba(37, 99, 235, 0.36);
+  --contrib-2: rgba(37, 99, 235, 0.58);
+  --contrib-3: rgba(56, 189, 248, 0.8);
+  --contrib-4: #38bdf8;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --accent-red: #dc2626;
+  --accent-red-soft: rgba(220, 38, 38, 0.16);
+  --accent-blue: #2563eb;
+  --accent-blue-soft: rgba(37, 99, 235, 0.16);
+  --accent-green: #16a34a;
+  --accent-cyan: #0284c7;
+
+  --bg-base: #f2f4f8;
+  --bg-elevated: rgba(248, 250, 252, 0.94);
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --bg-card-hover: rgba(255, 255, 255, 0.98);
+  --bg-pill: rgba(15, 23, 42, 0.055);
+  --bg-input: rgba(255, 255, 255, 0.94);
+
+  --bar-fade: rgba(242, 244, 248, 0.85);
+  --hero-fade-core: rgba(242, 244, 248, 0.9);
+  --hero-fade-mid: rgba(242, 244, 248, 0.55);
+  --hero-fade-edge: rgba(242, 244, 248, 0);
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-brand: #0f172a;
+
+  --frame-border: rgba(15, 23, 42, 0.14);
+  --frame-border-strong: rgba(15, 23, 42, 0.28);
+  --divider: rgba(15, 23, 42, 0.1);
+
+  --hud-stroke: rgba(15, 23, 42, 0.52);
+  --hud-wire: rgba(15, 23, 42, 0.22);
+  --wave-stroke: rgba(15, 23, 42, 0.08);
+
+  --glow-left: rgba(220, 38, 38, 0.14);
+  --glow-right: rgba(37, 99, 235, 0.16);
+
+  --scanline: rgba(15, 23, 42, 0.025);
+  --shadow-card: 0 12px 32px rgba(15, 23, 42, 0.08);
+
+  --contrib-0: rgba(15, 23, 42, 0.07);
+  --contrib-1: rgba(37, 99, 235, 0.28);
+  --contrib-2: rgba(37, 99, 235, 0.5);
+  --contrib-3: rgba(2, 132, 199, 0.78);
+  --contrib-4: #0284c7;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a,
+input,
+textarea {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--accent-blue);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
