@@ -32,11 +32,13 @@ export default function CustomCursor() {
 
   useEffect(() => {
     const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)')
-    if (!finePointerQuery.matches) return undefined
+    const hasFinePointer = finePointerQuery.matches
 
     const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const root = document.documentElement
-    root.classList.add('has-custom-cursor')
+    if (hasFinePointer) {
+      root.classList.add('has-custom-cursor')
+    }
 
     const canvas = canvasRef.current
     const ctx = canvas ? canvas.getContext('2d') : null
@@ -71,6 +73,7 @@ export default function CustomCursor() {
     let rafId = 0
     let lastTime = 0
     let canvasCleared = true
+    let touchFading = false
 
     const trail = []
 
@@ -124,7 +127,8 @@ export default function CustomCursor() {
         trail.shift()
       }
 
-      if (!visible || state === 'text' || trail.length < 2) {
+      if ((!visible && !touchFading) || state === 'text' || trail.length < 2) {
+        if (trail.length === 0) touchFading = false
         clearCanvas()
         return false
       }
@@ -192,10 +196,13 @@ export default function CustomCursor() {
 
     const tick = (now) => {
       if (reduceMotionQuery.matches) {
-        ringX = mouseX
-        ringY = mouseY
-        updateReticlePosition()
+        if (hasFinePointer) {
+          ringX = mouseX
+          ringY = mouseY
+          updateReticlePosition()
+        }
         trail.length = 0
+        touchFading = false
         clearCanvas()
         rafId = 0
         return
@@ -204,16 +211,19 @@ export default function CustomCursor() {
       const dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 1 / 60
       lastTime = now
 
-      const ringFactor = 1 - Math.exp(-28 * dt)
-      ringX += (mouseX - ringX) * ringFactor
-      ringY += (mouseY - ringY) * ringFactor
+      let active = false
+      if (hasFinePointer) {
+        const ringFactor = 1 - Math.exp(-28 * dt)
+        ringX += (mouseX - ringX) * ringFactor
+        ringY += (mouseY - ringY) * ringFactor
 
-      let active = Math.abs(mouseX - ringX) >= 0.25 || Math.abs(mouseY - ringY) >= 0.25
-      if (!active) {
-        ringX = mouseX
-        ringY = mouseY
+        active = Math.abs(mouseX - ringX) >= 0.25 || Math.abs(mouseY - ringY) >= 0.25
+        if (!active) {
+          ringX = mouseX
+          ringY = mouseY
+        }
+        updateReticlePosition()
       }
-      updateReticlePosition()
 
       if (drawTrail(now)) {
         active = true
@@ -244,6 +254,7 @@ export default function CustomCursor() {
 
       if (!visible) {
         visible = true
+        touchFading = false
         ringX = mouseX
         ringY = mouseY
         trail.length = 0
@@ -290,28 +301,74 @@ export default function CustomCursor() {
     const handlePointerLeave = () => {
       visible = false
       pressed = false
+      touchFading = false
       lastTarget = null
       trail.length = 0
       clearCanvas()
       applyState()
     }
 
+    const handleTouchStart = (e) => {
+      if (reduceMotionQuery.matches || e.touches.length === 0) return
+      const touch = e.touches[0]
+      const now = performance.now()
+      state = getCursorState(e.target)
+      pressed = false
+      touchFading = true
+      trail.length = 0
+      if (state !== 'text') {
+        pushTrailPoint(touch.clientX, touch.clientY, now)
+      }
+      scheduleTick()
+    }
+
+    const handleTouchMove = (e) => {
+      if (reduceMotionQuery.matches || e.touches.length === 0) return
+      const touch = e.touches[0]
+      const now = performance.now()
+      touchFading = true
+      if (state !== 'text') {
+        pushTrailPoint(touch.clientX, touch.clientY, now)
+        scheduleTick()
+      }
+    }
+
+    const handleTouchEnd = () => {
+      if (trail.length > 0) {
+        touchFading = true
+        scheduleTick()
+      }
+    }
+
     window.addEventListener('resize', resizeCanvas, { passive: true })
-    window.addEventListener('pointermove', handlePointerMove, { passive: true })
-    window.addEventListener('pointerdown', handlePointerDown, { passive: true })
-    window.addEventListener('pointerup', handlePointerUp, { passive: true })
-    document.addEventListener('mouseleave', handlePointerLeave)
-    window.addEventListener('blur', handlePointerLeave)
+    window.addEventListener('touchstart', handleTouchStart, { passive: true })
+    window.addEventListener('touchmove', handleTouchMove, { passive: true })
+    window.addEventListener('touchend', handleTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true })
+
+    if (hasFinePointer) {
+      window.addEventListener('pointermove', handlePointerMove, { passive: true })
+      window.addEventListener('pointerdown', handlePointerDown, { passive: true })
+      window.addEventListener('pointerup', handlePointerUp, { passive: true })
+      document.addEventListener('mouseleave', handlePointerLeave)
+      window.addEventListener('blur', handlePointerLeave)
+    }
 
     return () => {
-      root.classList.remove('has-custom-cursor')
+      if (hasFinePointer) {
+        root.classList.remove('has-custom-cursor')
+        window.removeEventListener('pointermove', handlePointerMove)
+        window.removeEventListener('pointerdown', handlePointerDown)
+        window.removeEventListener('pointerup', handlePointerUp)
+        document.removeEventListener('mouseleave', handlePointerLeave)
+        window.removeEventListener('blur', handlePointerLeave)
+      }
       if (rafId) window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', resizeCanvas)
-      window.removeEventListener('pointermove', handlePointerMove)
-      window.removeEventListener('pointerdown', handlePointerDown)
-      window.removeEventListener('pointerup', handlePointerUp)
-      document.removeEventListener('mouseleave', handlePointerLeave)
-      window.removeEventListener('blur', handlePointerLeave)
+      window.removeEventListener('touchstart', handleTouchStart)
+      window.removeEventListener('touchmove', handleTouchMove)
+      window.removeEventListener('touchend', handleTouchEnd)
+      window.removeEventListener('touchcancel', handleTouchEnd)
     }
   }, [])
 

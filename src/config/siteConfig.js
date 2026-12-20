@@ -63,7 +63,7 @@ const siteConfig = {
   about: {
     sectionLabel: '/SYS/ABOUT-ME -> /ABOUT-ME',
     headline: 'LEONHARD FRESACHER',
-    avatarPath: 'public/avatar.png',
+    avatarPath: '/avatar.png',
     avatarAlt: 'Profile image of Leonhard Fresacher',
     bio: [
       "Hi, I'm Leonhard Fresacher, a Computer Science student from Austria with a passion for low-level systems, embedded programming, and software development. I'm always eager to learn and dive into new concepts.",
