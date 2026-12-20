@@ -70,6 +70,7 @@ export default function MatrixSpotlight({ standby = false, enableSpotlight = tru
     }
 
     const handlePointerMove = (event) => {
+      if (event.pointerType === 'touch') return
       pointerRef.current.x = event.clientX
       pointerRef.current.y = event.clientY
       pointerRef.current.active = true
@@ -79,6 +80,24 @@ export default function MatrixSpotlight({ standby = false, enableSpotlight = tru
     }
 
     const handlePointerLeave = () => {
+      pointerRef.current.active = false
+      if (reducedMotion) {
+        drawFrame(performance.now())
+      }
+    }
+
+    const handleTouchMove = (event) => {
+      if (event.touches.length === 0) return
+      const touch = event.touches[0]
+      pointerRef.current.x = touch.clientX
+      pointerRef.current.y = touch.clientY
+      pointerRef.current.active = true
+      if (reducedMotion) {
+        drawFrame(performance.now())
+      }
+    }
+
+    const handleTouchEnd = () => {
       pointerRef.current.active = false
       if (reducedMotion) {
         drawFrame(performance.now())
@@ -200,6 +219,10 @@ export default function MatrixSpotlight({ standby = false, enableSpotlight = tru
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true })
     window.addEventListener('pointerleave', handlePointerLeave)
+    window.addEventListener('touchstart', handleTouchMove, { passive: true })
+    window.addEventListener('touchmove', handleTouchMove, { passive: true })
+    window.addEventListener('touchend', handleTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', handleTouchEnd, { passive: true })
     window.addEventListener('resize', handleResize)
 
     return () => {
@@ -207,6 +230,10 @@ export default function MatrixSpotlight({ standby = false, enableSpotlight = tru
       if (frameId) window.cancelAnimationFrame(frameId)
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerleave', handlePointerLeave)
+      window.removeEventListener('touchstart', handleTouchMove)
+      window.removeEventListener('touchmove', handleTouchMove)
+      window.removeEventListener('touchend', handleTouchEnd)
+      window.removeEventListener('touchcancel', handleTouchEnd)
       window.removeEventListener('resize', handleResize)
     }
   }, [])

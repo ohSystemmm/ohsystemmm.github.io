@@ -25,6 +25,18 @@ function getCursorState(target) {
   return 'default'
 }
 
+function isInsideScrollable(target) {
+  let el = target instanceof Element ? target : null
+  while (el && el !== document.body && el !== document.documentElement) {
+    const style = window.getComputedStyle(el)
+    const canScrollY = (style.overflowY === 'auto' || style.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1
+    const canScrollX = (style.overflowX === 'auto' || style.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1
+    if (canScrollY || canScrollX) return true
+    el = el.parentElement
+  }
+  return false
+}
+
 export default function CustomCursor() {
   const dotRef = useRef(null)
   const reticleRef = useRef(null)
@@ -74,6 +86,7 @@ export default function CustomCursor() {
     let lastTime = 0
     let canvasCleared = true
     let touchFading = false
+    let touchSuppressed = false
 
     const trail = []
 
@@ -310,6 +323,14 @@ export default function CustomCursor() {
 
     const handleTouchStart = (e) => {
       if (reduceMotionQuery.matches || e.touches.length === 0) return
+      if (isInsideScrollable(e.target)) {
+        touchSuppressed = true
+        touchFading = false
+        trail.length = 0
+        clearCanvas()
+        return
+      }
+      touchSuppressed = false
       const touch = e.touches[0]
       const now = performance.now()
       state = getCursorState(e.target)
@@ -323,7 +344,7 @@ export default function CustomCursor() {
     }
 
     const handleTouchMove = (e) => {
-      if (reduceMotionQuery.matches || e.touches.length === 0) return
+      if (reduceMotionQuery.matches || touchSuppressed || e.touches.length === 0) return
       const touch = e.touches[0]
       const now = performance.now()
       touchFading = true
@@ -334,17 +355,34 @@ export default function CustomCursor() {
     }
 
     const handleTouchEnd = () => {
+      touchSuppressed = false
       if (trail.length > 0) {
         touchFading = true
         scheduleTick()
       }
     }
 
+    const handleTouchCancel = () => {
+      touchSuppressed = false
+      touchFading = false
+      trail.length = 0
+      clearCanvas()
+    }
+
+    const handleScroll = () => {
+      if (!touchFading) return
+      touchSuppressed = true
+      touchFading = false
+      trail.length = 0
+      clearCanvas()
+    }
+
     window.addEventListener('resize', resizeCanvas, { passive: true })
+    window.addEventListener('scroll', handleScroll, { capture: true, passive: true })
     window.addEventListener('touchstart', handleTouchStart, { passive: true })
     window.addEventListener('touchmove', handleTouchMove, { passive: true })
     window.addEventListener('touchend', handleTouchEnd, { passive: true })
-    window.addEventListener('touchcancel', handleTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', handleTouchCancel, { passive: true })
 
     if (hasFinePointer) {
       window.addEventListener('pointermove', handlePointerMove, { passive: true })
@@ -365,10 +403,11 @@ export default function CustomCursor() {
       }
       if (rafId) window.cancelAnimationFrame(rafId)
       window.removeEventListener('resize', resizeCanvas)
+      window.removeEventListener('scroll', handleScroll, { capture: true })
       window.removeEventListener('touchstart', handleTouchStart)
       window.removeEventListener('touchmove', handleTouchMove)
       window.removeEventListener('touchend', handleTouchEnd)
-      window.removeEventListener('touchcancel', handleTouchEnd)
+      window.removeEventListener('touchcancel', handleTouchCancel)
     }
   }, [])
 
